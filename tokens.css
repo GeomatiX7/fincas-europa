@@ -1,0 +1,225 @@
+/* ==========================================================================
+   GeomatiX · portafolio · tokens de los dos modos (claro y oscuro)
+   Fuente de verdad: portafolio/DESIGN.md (el de la página; marca/DESIGN.md solo rige el wordmark).
+   Escrito a mano desde DESIGN.md porque tokens.mjs no genera modos: si cambias un valor, cámbialo en los dos sitios.
+
+   Cómo se elige el modo
+   - Sin JS: :root es el claro y @media (prefers-color-scheme: dark) define el oscuro (sigue al sistema).
+   - Con JS: el <html> lleva data-tema="claro|oscuro" (botón del encabezado, guardado en localStorage con la clave
+     geomatix-tema). [data-tema="claro"] fuerza el claro aunque el sistema sea oscuro; [data-tema="oscuro"] fuerza el oscuro.
+   - Al imprimir (@media print) siempre claro: el último bloque lo fuerza.
+
+   Cada par de texto sobre fondo está en la tabla de contraste de DESIGN.md (Colors) y cumple AA.
+   Nada de la página lleva un color suelto: todo sale de estas variables.
+   ========================================================================== */
+
+/* ---------- Valores que no cambian con el modo ---------- */
+:root {
+  --font-body-family: "Bricolage Grotesque";
+  --font-display-family: "Bricolage Grotesque";
+  --font-marca-family: "Anton"; /* solo el wordmark GEOMATIX (marca/DESIGN.md) */
+
+  --font-display-size: clamp(2.75rem, 1rem + 6vw, 5.5rem);
+  --font-display-weight: 700;
+  --font-display-line-height: 1.02;
+  --font-display-letter-spacing: -0.03em;
+  --font-display-stretch: 88%;
+
+  --font-title-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+  --font-title-weight: 700;
+  --font-title-line-height: 1.08;
+  --font-title-letter-spacing: -0.025em;
+
+  --font-subtitle-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --font-ficha-size: 1.375rem;
+  --font-lead-size: 1.25rem;
+  --font-body-size: 1.0625rem;
+  --font-body-weight: 400;
+  --font-body-line-height: 1.55;
+  --font-body-letter-spacing: 0em;
+  --font-small-size: 1rem;
+  --font-label-size: 0.875rem;
+  --font-label-weight: 600;
+  --font-label-letter-spacing: 0.01em;
+  --font-button-size: 1.0625rem;
+  --font-button-weight: 650;
+  --font-marca-size: 1.75rem;
+  --font-marca-letter-spacing: 0.04em;
+
+  --radius-none: 0px;
+  --radius-control: 12px;
+  --radius-media: 16px;
+  --radius-caja: 6px;
+  --radius-card: 20px;
+  --radius-campo: 28px;
+  --radius-punto: 999px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 32px;
+  --space-xl: 64px;
+  --space-section: 96px;
+
+  --boton-height: 48px;
+  --objetivo-minimo: 44px;
+}
+
+/* ---------- Parejas de componente: texto sobre fondo ----------
+   Cada componente P lleva --P-background-color y --P-text-color (los lee la prueba de contraste de los dos modos);
+   son alias de los colores de abajo, así que cambian solos con el modo. Los bordes de controles llevan --P-border-color.
+   «Grande» (3:1) si --P-font-size es de 24 px o más; el resto, 4,5:1. */
+:root {
+  --pagina-background-color: var(--color-fondo);
+  --pagina-text-color: var(--color-tinta);
+  --pagina-suave-background-color: var(--color-fondo);
+  --pagina-suave-text-color: var(--color-tinta-suave);
+  --enlace-background-color: var(--color-fondo);
+  --enlace-text-color: var(--color-acento);
+  --foco-background-color: var(--color-fondo);
+  --foco-text-color: var(--color-foco);
+  --superficie-background-color: var(--color-superficie);
+  --superficie-text-color: var(--color-tinta);
+  --superficie-suave-background-color: var(--color-superficie);
+  --superficie-suave-text-color: var(--color-tinta-suave);
+  --hundido-background-color: var(--color-hundido);
+  --hundido-text-color: var(--color-tinta-suave);
+  --boton-background-color: var(--color-acento);
+  --boton-text-color: var(--color-sobre-acento);
+  --boton-hover-background-color: var(--color-acento-fuerte);
+  --boton-hover-text-color: var(--color-sobre-acento);
+  --boton-senal-background-color: var(--color-senal);
+  --boton-senal-text-color: var(--color-sobre-senal);
+  --boton-senal-hover-background-color: var(--color-senal-fuerte);
+  --boton-senal-hover-text-color: var(--color-sobre-senal);
+  --campo-background-color: var(--color-campo);
+  --campo-text-color: var(--color-sobre-campo);
+  --campo-suave-background-color: var(--color-campo);
+  --campo-suave-text-color: var(--color-sobre-campo-suave);
+  --campo-senal-background-color: var(--color-campo);
+  --campo-senal-text-color: var(--color-senal);
+  --chip-background-color: var(--color-fondo);
+  --chip-text-color: var(--color-tinta-suave);
+  --chip-border-color: var(--color-control);
+  --chip-activo-background-color: var(--color-tinta);
+  --chip-activo-text-color: var(--color-fondo);
+  --tema-background-color: var(--color-fondo);
+  --tema-text-color: var(--color-tinta);
+  --tema-border-color: var(--color-control);
+  /* la X del wordmark es un gráfico de 28 px (texto grande: 3:1) */
+  --marca-x-background-color: var(--color-fondo);
+  --marca-x-text-color: var(--color-marca-x);
+  --marca-x-font-size: var(--font-marca-size);
+}
+
+/* ---------- Modo claro (por defecto) ---------- */
+:root,
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --color-fondo: #F5F7FA;            /* página */
+  --color-superficie: #FFFFFF;       /* tarjetas de solo texto, canal, ofertas */
+  --color-hundido: #E9EDF3;          /* ventana de las imágenes y bandas de descanso */
+  --color-tinta: #0E1320;            /* texto y titulares */
+  --color-tinta-suave: #4A5468;      /* texto secundario: créditos, etiquetas */
+  --color-borde: #D3DAE6;            /* filetes decorativos */
+  --color-control: #6B768C;          /* borde de controles: 3:1 o más */
+  --color-acento: #2138CE;           /* acción y enlaces (el azul de GeomatiX) */
+  --color-acento-fuerte: #16279C;    /* hover del acento */
+  --color-sobre-acento: #FFFFFF;     /* texto sobre el acento */
+  --color-campo: #2138CE;            /* portada y cierre: campo de color */
+  --color-campo-borde: #5A6CE0;      /* filetes dentro del campo */
+  --color-sobre-campo: #FFFFFF;
+  --color-sobre-campo-suave: #D6DCFF;
+  --color-senal: #FFD43B;            /* la señal: botón y subrayado sobre el campo */
+  --color-senal-fuerte: #FFE27A;     /* hover de la señal */
+  --color-sobre-senal: #0E1320;
+  --color-marca-x: #2138CE;          /* la X del wordmark (marca/DESIGN.md: blue) */
+  --color-foco: #16279C;
+  --imagen-filtro: none;
+  --imagen-puntos-filtro: none;      /* Colombia de puntos de la hoja de vida: sin invertir sobre claro */
+}
+
+/* ---------- Modo oscuro: el del sistema, si no se ha forzado el claro ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+    --color-fondo: #0B1020;
+    --color-superficie: #141B30;
+    --color-hundido: #070B16;
+    --color-tinta: #EEF1F7;
+    --color-tinta-suave: #A3ADC2;
+    --color-borde: #252F4D;
+    --color-control: #5F6C8A;
+    --color-acento: #FFD43B;
+    --color-acento-fuerte: #FFE27A;
+    --color-sobre-acento: #0B1020;
+    --color-campo: #1E3088;
+    --color-campo-borde: #4458AA;
+    --color-sobre-campo: #FFFFFF;
+    --color-sobre-campo-suave: #D6DCFF;
+    --color-senal: #FFD43B;
+    --color-senal-fuerte: #FFE27A;
+    --color-sobre-senal: #0B1020;
+    --color-marca-x: #4A6BFF;        /* night-blue de marca/DESIGN.md */
+    --color-foco: #FFD43B;
+    --imagen-filtro: brightness(0.92);
+    --imagen-puntos-filtro: invert(1);
+  }
+}
+
+/* ---------- Modo oscuro forzado con el botón ---------- */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --color-fondo: #0B1020;
+  --color-superficie: #141B30;
+  --color-hundido: #070B16;
+  --color-tinta: #EEF1F7;
+  --color-tinta-suave: #A3ADC2;
+  --color-borde: #252F4D;
+  --color-control: #5F6C8A;
+  --color-acento: #FFD43B;
+  --color-acento-fuerte: #FFE27A;
+  --color-sobre-acento: #0B1020;
+  --color-campo: #1E3088;
+  --color-campo-borde: #4458AA;
+  --color-sobre-campo: #FFFFFF;
+  --color-sobre-campo-suave: #D6DCFF;
+  --color-senal: #FFD43B;
+  --color-senal-fuerte: #FFE27A;
+  --color-sobre-senal: #0B1020;
+  --color-marca-x: #4A6BFF;
+  --color-foco: #FFD43B;
+  --imagen-filtro: brightness(0.92);
+  --imagen-puntos-filtro: invert(1);
+}
+
+/* ---------- Impresión: siempre claro (la hoja de vida se imprime) ---------- */
+@media print {
+  :root,
+  :root:not([data-tema="claro"]),
+  :root[data-tema="oscuro"],
+  :root[data-tema="claro"] {
+    color-scheme: light;
+    --color-fondo: #F5F7FA;
+    --color-superficie: #FFFFFF;
+    --color-hundido: #E9EDF3;
+    --color-tinta: #0E1320;
+    --color-tinta-suave: #4A5468;
+    --color-borde: #D3DAE6;
+    --color-control: #6B768C;
+    --color-acento: #2138CE;
+    --color-acento-fuerte: #16279C;
+    --color-sobre-acento: #FFFFFF;
+    --color-campo: #2138CE;
+    --color-campo-borde: #5A6CE0;
+    --color-sobre-campo: #FFFFFF;
+    --color-sobre-campo-suave: #D6DCFF;
+    --color-senal: #FFD43B;
+    --color-senal-fuerte: #FFE27A;
+    --color-sobre-senal: #0E1320;
+    --color-marca-x: #2138CE;
+    --color-foco: #16279C;
+    --imagen-filtro: none;
+    --imagen-puntos-filtro: none;
+  }
+}

@@ -1,0 +1,96 @@
+/* Revisión rápida de una lista de fincas, dentro del navegador. No envía nada a ningún servidor.
+   Sigue las mismas reglas de TrazXs (nucleo/eudr.py) que se pueden comprobar sin mapas. */
+const CAMPOS={finca:["productionplace","finca","nombrefinca","nombredelafinca","predio","nombrepredio","nombredelpredio","lote","parcela","nombre","name"],
+ productor:["producername","productor","nombreproductor","nombredelproductor","propietario","caficultor","cacaocultor","cacaotero","palmicultor","agricultor","asociado","proveedor"],
+ area:["area","areaha","areahectareas","areaenhectareas","hectareas","ha","areacultivada","areatotal"],
+ lat:["lat","latitud","latitude"],lon:["lon","long","lng","longitud","longitude"],norte:["norte","north","northing","n"],este:["este","east","easting","e"]};
+const limpio=t=>String(t??"").normalize("NFD").replace(/[^a-zA-Z]/g,"").toLowerCase();
+const campo=t=>{const n=limpio(t);return Object.keys(CAMPOS).find(k=>CAMPOS[k].includes(n))};
+const numero=t=>{let s=String(t??"").trim().replace(/\s|ha$/gi,"");if(!s)return NaN;if(s.includes(",")&&s.includes("."))s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");else s=s.replace(",",".");return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)?+s:NaN};
+const decimales=t=>{const m=String(t).trim().replace(",",".").match(/^-?\d+\.(\d+)$/);return m?m[1].length:0};
+export const es=(v,d=2)=>v.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+/* contorno simplificado de Colombia, con 6 km de margen, y San Andrés y Providencia */
+const CO=[[-79.07,1.65],[-78.84,1.88],[-78.64,1.85],[-78.73,1.96],[-78.77,2.17],[-78.60,2.53],[-78.35,2.71],[-77.86,2.76],[-77.60,3.26],[-77.34,3.61],[-77.25,3.64],[-77.25,3.78],[-77.59,4.12],[-77.58,4.29],[-77.41,4.45],[-77.38,4.68],[-77.47,5.40],[-77.60,5.49],[-77.53,5.65],[-77.32,5.75],[-77.54,6.19],[-77.40,6.53],[-77.46,6.61],[-77.57,6.61],[-77.64,6.78],[-77.75,6.80],[-77.73,6.99],[-77.94,7.21],[-77.85,7.49],[-77.77,7.52],[-77.78,7.73],[-77.66,7.74],[-77.57,7.61],[-77.37,7.94],[-77.27,7.98],[-77.42,8.38],[-77.51,8.46],[-77.46,8.68],[-77.33,8.73],[-77.21,8.52],[-76.81,8.20],[-76.82,8.38],[-76.97,8.49],[-76.99,8.59],[-76.91,8.68],[-76.70,8.72],[-76.38,8.97],[-76.22,9.27],[-75.98,9.49],[-75.68,9.47],[-75.63,9.60],[-75.76,9.71],[-75.68,9.82],[-75.63,10.08],[-75.72,10.08],[-75.76,10.15],[-75.63,10.34],[-75.54,10.36],[-75.57,10.60],[-74.88,11.16],[-74.35,11.04],[-74.28,11.09],[-74.25,11.33],[-74.16,11.39],[-73.97,11.40],[-73.78,11.32],[-73.31,11.33],[-72.80,11.73],[-72.29,11.94],[-72.20,12.11],[-72.24,12.24],[-72.17,12.29],[-72.00,12.31],[-71.68,12.51],[-71.19,12.35],[-71.06,12.10],[-71.09,11.96],[-71.30,11.78],[-71.93,11.59],[-72.20,11.10],[-72.42,11.06],[-72.61,10.82],[-72.83,10.41],[-72.85,10.10],[-72.93,9.94],[-72.89,9.82],[-73.25,9.23],[-73.00,9.35],[-72.90,9.19],[-72.71,9.14],[-72.60,8.65],[-72.32,8.32],[-72.29,7.99],[-72.44,7.91],[-72.41,7.51],[-72.15,7.42],[-72.01,7.09],[-71.13,7.09],[-71.03,7.04],[-70.68,7.16],[-70.31,7.00],[-70.10,7.04],[-69.41,6.19],[-69.27,6.14],[-69.06,6.28],[-68.66,6.19],[-68.02,6.26],[-67.81,6.38],[-67.42,6.25],[-67.35,5.98],[-67.54,5.80],[-67.57,5.44],[-67.78,5.29],[-67.78,4.54],[-67.58,3.81],[-67.45,3.80],[-67.25,3.37],[-67.34,3.21],[-67.74,2.90],[-67.57,2.86],[-67.14,2.38],[-67.16,2.27],[-67.05,2.14],[-67.05,2.00],[-66.79,1.32],[-66.82,1.17],[-67.14,1.13],[-67.22,1.31],[-67.14,1.46],[-67.21,1.76],[-67.35,1.87],[-67.42,2.12],[-67.51,2.10],[-67.63,1.94],[-67.76,1.94],[-67.89,1.75],[-68.07,1.76],[-68.19,1.91],[-68.10,1.74],[-68.15,1.67],[-69.55,1.71],[-69.79,1.63],[-69.79,1.16],[-69.21,1.11],[-69.08,0.90],[-69.06,0.65],[-69.19,0.55],[-69.38,0.56],[-69.48,0.66],[-69.59,0.56],[-69.67,0.59],[-69.99,0.49],[-69.99,-0.15],[-69.56,-0.47],[-69.50,-0.63],[-69.55,-0.73],[-69.37,-0.97],[-69.34,-1.12],[-69.34,-1.37],[-69.88,-4.23],[-69.98,-4.27],[-70.20,-4.10],[-70.33,-3.87],[-70.53,-3.94],[-70.77,-3.81],[-70.13,-2.77],[-70.20,-2.76],[-70.29,-2.63],[-70.66,-2.53],[-70.90,-2.30],[-70.98,-2.37],[-71.07,-2.34],[-71.15,-2.44],[-71.40,-2.47],[-71.54,-2.40],[-71.58,-2.30],[-71.78,-2.26],[-71.88,-2.43],[-72.05,-2.42],[-72.15,-2.54],[-72.39,-2.55],[-72.60,-2.45],[-72.67,-2.51],[-72.96,-2.51],[-73.01,-2.42],[-73.16,-2.37],[-73.23,-2.24],[-73.17,-2.04],[-73.21,-1.86],[-73.34,-1.89],[-73.58,-1.74],[-73.55,-1.53],[-73.67,-1.32],[-73.89,-1.28],[-73.95,-1.19],[-74.32,-1.02],[-74.48,-0.56],[-74.76,-0.40],[-74.81,-0.28],[-74.95,-0.28],[-75.17,-0.12],[-75.29,-0.19],[-75.83,-0.01],[-76.06,0.25],[-76.29,0.35],[-76.38,0.19],[-76.59,0.16],[-77.10,0.23],[-77.17,0.32],[-77.55,0.35],[-77.56,0.59],[-77.71,0.66],[-77.75,0.77],[-77.98,0.77],[-78.23,0.89],[-78.35,1.12],[-78.44,1.08],[-78.65,1.20]];
+const enCol=(x,y)=>dentro(CO,x,y)||(x>-81.9&&x<-81.2&&y>12.3&&y<13.6);
+
+/* ---------- lectura ---------- */
+function props(o){const r={finca:"",productor:"",area:NaN};for(const[k,v]of Object.entries(o||{})){const c=campo(k);if(c=="area"){if(isNaN(r.area))r.area=numero(v)}else if((c=="finca"||c=="productor")&&!r[c])r[c]=String(v??"").trim().slice(0,80)}return r}
+function deGeojson(t){
+  const g=JSON.parse(t),mal=()=>{throw Error("Ese archivo no es un GeoJSON de fincas.")};if(!g||typeof g!="object"||!/^(FeatureCollection|Feature|GeometryCollection|(Multi)?(Point|LineString|Polygon))$/.test(g.type))mal();const dec=[...t.matchAll(/-?\d+\.(\d+)/g)].length?undefined:0;
+  const fs=g.type=="FeatureCollection"?g.features:g.type=="Feature"?[g]:[{properties:{},geometry:g}];
+  if(!Array.isArray(fs)||fs.some(f=>!f||typeof f!="object"))mal();
+  const mx=c=>Array.isArray(c)?Math.max(0,...c.map(mx)):decimales(c);
+  return fs.map((f,i)=>{const G=f.geometry,p=props(f.properties),sub=G?.type=="GeometryCollection"?G.geometries:G?[G]:[];const o={...p,origen:`finca ${i+1}`,piezas:[],dec};
+    for(const s of sub){const T=s?.type,C=s?.coordinates;if(!Array.isArray(C)||!C.length){o.error="No tiene coordenadas que se puedan leer.";break}o.dec=o.dec??undefined;const d=mx(C);o.dec=o.dec===undefined?d:Math.max(o.dec,d);
+      if(T=="Point")o.piezas.push({t:"p",a:C});else if(T=="MultiPoint")C.forEach(a=>o.piezas.push({t:"p",a}));else if(T=="Polygon")o.piezas.push({t:"a",a:C});else if(T=="MultiPolygon")C.forEach(a=>o.piezas.push({t:"a",a}));else o.piezas.push({t:"l",a:T=="LineString"?C:C.flat()})}return abierto(o)})}
+/* solo GeoJSON y KML deben traer el contorno cerrado; en una tabla nadie repite el primer punto */
+function abierto(o){if(o.piezas.some(p=>p.t=="a"&&p.a.some(a=>a?.length>2&&String(a[0]?.slice(0,2))!=String(a.at(-1)?.slice(0,2)))))o.notas=["El contorno estaba abierto. Se cierra solo."];return o}
+function deKml(t){
+  const x=new DOMParser().parseFromString(t,"text/xml"),q=(e,n)=>[...e.getElementsByTagNameNS("*",n)];if(q(x,"parsererror").length)throw Error("El KML está dañado y no se puede leer.");
+  const co=e=>(e?.textContent||"").trim().split(/\s+/).filter(Boolean).map(s=>s.split(",").slice(0,2));
+  return q(x,"Placemark").map((m,i)=>{const ex={};q(m,"Data").forEach(d=>ex[d.getAttribute("name")]=q(d,"value")[0]?.textContent);q(m,"SimpleData").forEach(d=>ex[d.getAttribute("name")]=d.textContent);const n=[...m.children].find(c=>c.localName=="name")?.textContent;
+    const o={...props(ex),origen:`finca ${i+1}`,piezas:[]};if(!o.finca)o.finca=(n||"").trim();let d=0;const N=a=>a.map(p=>{d=Math.max(d,...p.map(decimales));return p.map(Number)});
+    q(m,"Polygon").forEach(p=>o.piezas.push({t:"a",a:[...q(p,"outerBoundaryIs"),...q(p,"innerBoundaryIs")].map(b=>N(co(q(b,"coordinates")[0])))}));q(m,"Point").forEach(p=>o.piezas.push({t:"p",a:N(co(q(p,"coordinates")[0]))[0]}));q(m,"LineString").forEach(p=>o.piezas.push({t:"l",a:N(co(q(p,"coordinates")[0]))}));o.dec=d;return abierto(o)})}
+export function filasCsv(t){t=t.replace(/^\uFEFF/,"");const cab=t.split("\n",1)[0],s=[";","\t",",","|"].sort((a,b)=>cab.split(b).length-cab.split(a).length)[0],F=[];let f=[""],c=false;
+  for(let i=0;i<t.length;i++){const k=t[i];if(c){if(k=='"'){if(t[i+1]=='"'){f[f.length-1]+=k;i++}else c=false}else f[f.length-1]+=k}else if(k=='"')c=true;else if(k==s)f.push("");else if(k=="\n"){F.push(f);f=[""]}else if(k!="\r")f[f.length-1]+=k}
+  F.push(f);return F.filter(r=>r.some(x=>x.trim()))}
+export function deTabla(F){
+  if(!F.length)throw Error("El archivo está vacío.");const H=F[0],col={};H.forEach((h,i)=>{const c=campo(h);if(c&&!(c in col))col[c]=i});
+  if(!("lat"in col&&"lon"in col)){if("norte"in col&&"este"in col)throw Error("Su lista trae norte y este. Esta revisión rápida solo lee latitud y longitud; mándemela y la convierto.");throw Error("No encontré las columnas «lat» y «lon». Encontré: "+H.slice(0,8).join(", ")+".")}
+  const G=new Map();F.slice(1).forEach((f,i)=>{const k=["productor","finca"].map(c=>limpio2(f[col[c]])).join("|"),id=k=="|"?"#"+i:k;if(!G.has(id))G.set(id,[]);G.get(id).push([i+2,f])});
+  return[...G.values()].map(g=>{const f0=g[0][1],o={...props(Object.fromEntries(H.map((h,i)=>[h,f0[i]]))),origen:`fila ${g[0][0]}`,piezas:[]};const pts=g.map(([,f])=>[numero(f[col.lon]),numero(f[col.lat])]);
+    const malas=g.filter((_,i)=>pts[i].some(isNaN)).map(x=>x[0]);const ds=g.map(([,f])=>Math.max(decimales(f[col.lon]),decimales(f[col.lat]))).sort((a,b)=>a-b);o.dec=ds[0]<5?ds[0]:ds[ds.length>>1]; /* Excel borra los ceros del final: un punto suelto con 5 no dice nada */const u=new Set(pts.map(String)).size;
+    if(malas.length)o.error="Tiene coordenadas que no son números en la fila "+malas.slice(0,4).join(", ")+".";else if(u==1){o.piezas=[{t:"p",a:pts[0]}];if(pts.length>1)o.notas=["Estaba repetida en la tabla."]}else if(u==2)o.error="Tiene 2 puntos distintos. Con uno es un punto y con tres o más, un contorno.";else o.piezas=[{t:"a",a:[pts]}];return o})}
+const limpio2=t=>String(t??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+/* KMZ y Excel son archivos comprimidos: se abren con lo que ya trae el navegador */
+async function zip(buf){const v=new DataView(buf),n=v.byteLength;let e=n-22;while(e>=0&&v.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw Error("El archivo está dañado y no se puede abrir.");
+  let p=v.getUint32(e+16,true);const r={};for(let k=v.getUint16(e+10,true);k--;){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true),nom=new TextDecoder().decode(new Uint8Array(buf,p+46,nl));
+    const ini=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);r[nom]=async()=>{const b=new Uint8Array(buf,ini,cs);return m?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text():new TextDecoder().decode(b)};p+=46+nl+xl+cl}return r}
+async function filasExcel(buf){const z=await zip(buf),X=t=>new DOMParser().parseFromString(t,"text/xml"),q=(e,n)=>[...e.getElementsByTagNameNS("*",n)];const ss=z["xl/sharedStrings.xml"]?q(X(await z["xl/sharedStrings.xml"]()),"si").map(s=>q(s,"t").map(t=>t.textContent).join("")):[];
+  const h=Object.keys(z).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)))[0];if(!h)throw Error("El Excel no tiene hojas que se puedan leer.");
+  return q(X(await z[h]()),"row").map(r=>{const f=[];q(r,"c").forEach(c=>{const L=(c.getAttribute("r")||"A").replace(/\d/g,"");let i=0;for(const k of L)i=i*26+k.charCodeAt(0)-64;const t=c.getAttribute("t"),v=q(c,"v")[0]?.textContent??"";f[i-1]=t=="s"?ss[+v]:t=="inlineStr"?q(c,"t").map(x=>x.textContent).join(""):v});return Array.from(f,x=>x??"")}).filter(f=>f.some(x=>String(x).trim()))}
+export async function leer(archivo){const n=archivo.name.toLowerCase(),b=await archivo.arrayBuffer();if(b.byteLength>25e6)throw Error("El archivo pasa de 25 MB. Mándemelo y lo reviso en mi computador.");
+  const txt=()=>{try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch{return new TextDecoder("windows-1252").decode(b)}};
+  if(/\.(geo)?json$/.test(n)){try{return deGeojson(txt())}catch(e){throw e instanceof SyntaxError?Error("El GeoJSON está mal escrito y no se puede leer."):e}}
+  if(n.endsWith(".kml"))return deKml(txt());if(n.endsWith(".kmz")){const z=await zip(b),k=Object.keys(z).find(k=>k.toLowerCase().endsWith(".kml"));if(!k)throw Error("El KMZ no trae ningún KML adentro.");return deKml(await z[k]())}
+  if(n.endsWith(".xlsx"))return deTabla(await filasExcel(b));if(/\.(csv|txt)$/.test(n))return deTabla(filasCsv(txt()));
+  throw Error("Ese tipo de archivo no lo abre esta revisión rápida. Mándemelo: también leo shapefile, GeoPackage y Excel antiguo.")}
+
+/* ---------- figuras ---------- */
+const cruz=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+const sobre=(a,b,p)=>Math.min(a[0],b[0])<=p[0]&&p[0]<=Math.max(a[0],b[0])&&Math.min(a[1],b[1])<=p[1]&&p[1]<=Math.max(a[1],b[1]);
+function toca(a,b,c,d){const p=cruz(c,d,a),q=cruz(c,d,b),r=cruz(a,b,c),s=cruz(a,b,d);if(((p>0&&q<0)||(p<0&&q>0))&&((r>0&&s<0)||(r<0&&s>0)))return true;return(p==0&&sobre(c,d,a))||(q==0&&sobre(c,d,b))||(r==0&&sobre(a,b,c))||(s==0&&sobre(a,b,d))}
+function seCruza(a){const n=a.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=a[i],B=a[(i+1)%n],C=a[j],D=a[(j+1)%n];if(j==i+1||(i==0&&j==n-1)){const[u,v,w]=j==i+1?[A,B,D]:[C,A,B];if(cruz(u,v,w)==0&&((u[0]-v[0])*(w[0]-v[0])+(u[1]-v[1])*(w[1]-v[1]))>0)return v;continue}if(toca(A,B,C,D))return A}return null}
+const metros=(a,y0)=>{const f=y0*Math.PI/180,s=Math.sin(f),e=.00669437999,w=1-e*s*s,N=6378137/Math.sqrt(w),M=6378137*(1-e)/w**1.5,k=Math.PI/180;return a.map(([x,y])=>[x*k*N*Math.cos(f),y*k*M])};
+const sup=a=>{const[x0,y0]=a[0];let s=0;for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length];s+=(p[0]-x0)*(q[1]-y0)-(q[0]-x0)*(p[1]-y0)}return Math.abs(s/2)};
+const per=a=>a.reduce((s,p,i)=>{const q=a[(i+1)%a.length];return s+Math.hypot(p[0]-q[0],p[1]-q[1])},0);
+const dentro=(a,x,y)=>{let r=false;for(let i=0,j=a.length-1;i<a.length;j=i++){const p=a[i],q=a[j];if((p[1]>y)!=(q[1]>y)&&x<(q[0]-p[0])*(y-p[1])/(q[1]-p[1])+p[0])r=!r}return r};
+const enPieza=(z,x,y)=>dentro(z[0],x,y)&&!z.slice(1).some(h=>dentro(h,x,y));
+const caja=a=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of a){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return[x0,y0,x1,y1]};
+const anillo=a=>{const r=a.map(p=>[+(+p[0]).toFixed(6),+(+p[1]).toFixed(6)]);return r.filter((p,i)=>{const q=r[(i+r.length-1)%r.length];return p[0]!=q[0]||p[1]!=q[1]})};
+
+/* ---------- reglas ---------- */
+export function revisar(L){
+  for(const d of L){const E=d.E=[],M=d.M=[],A=d.A=[...(d.notas||[])];d.ha=NaN;d.fig=[];if(d.error){E.push(d.error);continue}if(!d.piezas.length){E.push("No tiene punto ni contorno que se pueda leer.");continue}
+    if(d.piezas.some(p=>p.t=="l")){E.push("Es una línea, no un contorno. Hay que dibujarla como área cerrada.");d.fig=d.piezas.map(p=>({t:p.t,a:p.t=="a"?p.a:[p.a.map?.(q=>Array.isArray(q)?q:p.a)||[]]})).filter(p=>p.t=="l");continue}
+    let xy=d.piezas.flatMap(p=>p.t=="p"?[p.a]:p.a[0]);if(!xy.length||xy.some(p=>!isFinite(p[0])||!isFinite(p[1]))){E.push("Tiene coordenadas que no son números.");continue}
+    let cx=xy.reduce((s,p)=>s+ +p[0],0)/xy.length,cy=xy.reduce((s,p)=>s+ +p[1],0)/xy.length;
+    if(!enCol(cx,cy)){if(enCol(cy,cx)){d.piezas=d.piezas.map(p=>p.t=="p"?{t:"p",a:[p.a[1],p.a[0]]}:{t:"a",a:p.a.map(r=>r.map(q=>[q[1],q[0]]))});[cx,cy]=[cy,cx];A.push("Latitud y longitud estaban cambiadas. Se arregla sola.")}else if(cx>0&&enCol(-cx,cy)){E.push("A la longitud le falta el signo menos.");continue}else{E.push(`Cae fuera de Colombia (lat ${es(cy,3)}, lon ${es(cx,3)}).`);continue}}
+    if(d.dec!==undefined&&d.dec<6)(d.dec<5?E:M).push(`Trae ${d.dec} decimales y la norma pide 6. Hay que volver a tomar el punto.`);
+    let ha=0,hu=0,malo=false;const pt=d.piezas.filter(p=>p.t=="p"),ar=d.piezas.filter(p=>p.t=="a");
+    for(const p of ar){const R=p.a.map(anillo).filter((r,i)=>i==0||r.length>2),e=R[0];d.fig.push({t:"a",a:R});if(new Set(e.map(String)).size<3){E.push("Tiene menos de tres puntos distintos.");malo=true;break}const m=metros(e,cy);const[mx0,my0,mx1,my1]=caja(m),lado=Math.hypot(mx1-mx0,my1-my0);let lj=m[0];for(const q of m)if(Math.hypot(q[0]-m[0][0],q[1]-m[0][1])>Math.hypot(lj[0]-m[0][0],lj[1]-m[0][1]))lj=q;if(m.every(q=>Math.abs(cruz(m[0],lj,q))<lado*.05)){E.push("Los puntos están en línea recta: no encierran un área.");malo=true;break}
+      if(e.length>4000)M.push("Tiene demasiados puntos para esta revisión rápida.");else if(seCruza(e)){E.push("El borde se cruza o se toca. Hay que revisar el orden de los puntos.");malo=true;break}
+      hu+=R.length-1;const s=sup(m);ha+=(s-R.slice(1).reduce((q,h)=>q+sup(metros(h,cy)),0))/1e4;if(e.length>11&&4*Math.PI*s/per(m)**2>.97)M.push("Es un círculo casi perfecto. Parece dibujado, no medido.")}
+    pt.forEach(p=>d.fig.push({t:"p",a:[[[+p.a[0],+p.a[1]]]]}));if(malo)continue;if(hu)A.push(`Tenía ${hu} hueco${hu>1?"s":""}. El sistema no los acepta: se parte en dos o más.`);
+    const D=d.area>0?d.area:NaN;if(ar.length){d.ha=ha;if(Math.abs(D-ha)>Math.max(.1*ha,.05))M.push(`La lista dice ${es(D)} hectáreas y el contorno mide ${es(ha)}.`);if(ha<.01)M.push("Es muy pequeña. Confirme que es la parcela completa.")}
+    if(pt.length){if(D>4)E.push(`Mide ${es(D)} hectáreas y solo trae un punto. Con más de 4, la norma pide el contorno.`);else if(isNaN(D))M.push("Es un punto sin área: el sistema le pondría 4 hectáreas.");else if(D==4)M.push("Son 4 hectáreas justas. Conviene mandar el contorno.");if(!ar.length)d.ha=D}
+    if(!d.finca)M.push("No tiene nombre de finca. Es opcional, pero ayuda a corregirla.")}
+  /* repetidas o montadas: solo se comparan las que están cerca */
+  const Q=[];L.forEach((d,k)=>{if(!d.E.length||d.fig.length&&!d.E.some(e=>/cruza|línea|menos de tres/.test(e)))d.fig.forEach(f=>Q.push({k,f,b:caja(f.a[0])}))});Q.sort((a,b)=>a.b[0]-b.b[0]);const v=new Set();
+  for(let i=0;i<Q.length;i++)for(let j=i+1;j<Q.length&&Q[j].b[0]<=Q[i].b[2];j++){let a=Q[i],b=Q[j];if(a.k==b.k||a.b[3]<b.b[1]||b.b[3]<a.b[1])continue;const id=Math.min(a.k,b.k)+"-"+Math.max(a.k,b.k);if(v.has(id))continue;let t="";
+    if(String(a.f.a[0].map(String).sort())==String(b.f.a[0].map(String).sort()))t="Está en el mismo sitio que «{}». Puede estar repetida.";
+    else if(a.f.t!=b.f.t){const[p,z]=a.f.t=="p"?[a,b]:[b,a];if(enPieza(z.f.a,...p.f.a[0][0]))t="Su punto cae dentro de otra finca, o la contiene: «{}»."}
+    else if(a.f.t=="a"){const s=x=>sup(metros(x.f.a[0],x.b[1]));if(s(b)>s(a))[a,b]=[b,a];const[x0,y0,x1,y1]=b.b,n=48;let q=0,w=0;for(let r=0;r<n;r++)for(let c=0;c<n;c++){const x=x0+(c+.5)/n*(x1-x0),y=y0+(r+.5)/n*(y1-y0);if(enPieza(b.f.a,x,y)){q++;if(enPieza(a.f.a,x,y))w++}}const pc=100*w/q;if(pc>=1)t=`Se monta con «{}» (${es(pc,0)} % de la más pequeña).`}
+    if(t){v.add(id);const n=k=>L[k].finca||L[k].origen;L[a.k].M.push(t.replace("{}",n(b.k)));L[b.k].M.push(t.replace("{}",n(a.k)))}}
+  L.forEach(d=>d.e=d.E.length?"corregir":d.M.length?"confirmar":"lista");return L}
+export function aCsv(L){const q=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};return"\uFEFF"+["estado;finca;hectareas;por corregir;por confirmar;arreglos",...L.map(d=>[d.e,q(d.finca||d.origen),isNaN(d.ha)?"":es(d.ha),q(d.E.join(" ")),q(d.M.join(" ")),q(d.A.join(" "))].join(";"))].join("\r\n")}
